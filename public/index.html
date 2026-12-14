@@ -4,51 +4,44 @@
   <meta charset="utf-8" />
   <title>Исторические даты</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 </head>
 <body>
-<main class="stage-wrap">
-  <div class="stage">
-    <i class="vline l1"></i>
-    <i class="vline l2"></i>
-    <i class="vline l3"></i>
-    <i class="hline"></i>
+<main class="stage">
+  <header class="masthead">
+    <p class="eyebrow">Хронология · 06 тем</p>
+    <h1>Исторические даты</h1>
+    <p>События науки, технологий, культуры и спорта.</p>
+  </header>
 
-    <div class="content">
-      <h1 class="title">Исторические<br>даты</h1>
+  <div class="hotspots" id="hotspots" role="group" aria-label="Переход по темам"></div>
 
+  <section class="period" aria-labelledby="label">
+    <div class="period-copy">
+      <div class="period-caption">
+        <p class="eyebrow">Период <span id="badgeNum">1</span></p>
+        <h2><span id="label" role="status">Наука</span></h2>
+      </div>
       <div class="years">
-        <div class="year-left" id="yearL">2015</div>
-        <div class="year-right" id="yearR">2022</div>
+        <span id="yearL">2015</span>
+        <span class="year-divider" aria-hidden="true">–</span>
+        <span id="yearR">2022</span>
       </div>
-
-      <div class="circle"></div>
-
-      <div class="orbit" id="orbit">
-        <div class="badge"><span id="badgeNum">1</span></div>
+      <div class="period-controls">
+        <span class="pager" id="pager">01/06</span>
+        <nav class="nav" aria-label="Навигация по периодам">
+          <button type="button" class="btn" id="prev" aria-label="Назад">←</button>
+          <button type="button" class="btn" id="next" aria-label="Вперёд">→</button>
+        </nav>
       </div>
-      <div class="badge-label" id="label" role="status">Наука</div>
-
-      <div class="hotspots" id="hotspots" role="group" aria-label="Переход по шагам"></div>
-
-      <div class="pager"><div class="x" id="pager">01/06</div></div>
-      <nav class="nav" aria-label="Навигация по периодам">
-        <button type="button" class="btn" id="prev" aria-label="Назад">
-          <svg viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 13L1 7L7 1" stroke="#42567A" stroke-width="2"/></svg>
-        </button>
-        <button type="button" class="btn" id="next" aria-label="Вперёд">
-          <svg viewBox="0 0 8 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 13L7 7L1 1" stroke="#42567A" stroke-width="2"/></svg>
-        </button>
-      </nav>
-
-      <div class="cards" id="cards"></div>
-
-      <button type="button" class="next" id="jump" aria-label="Далее">
-        <svg viewBox="0 0 6 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 9L5 5L1 1" stroke="#3877EE" stroke-width="2"/></svg>
-      </button>
     </div>
-  </div>
+    <div class="orbit" aria-hidden="true"></div>
+  </section>
+
+  <section class="entries" aria-labelledby="events-title">
+    <h2 id="events-title">События периода</h2>
+    <ul class="cards" id="cards"></ul>
+    <button type="button" class="jump" id="jump">Следующий период <span aria-hidden="true">→</span></button>
+  </section>
 </main>
 </body>
 </html>
-
