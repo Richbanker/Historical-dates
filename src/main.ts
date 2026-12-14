@@ -164,6 +164,19 @@ function goTo(newIndex: number){
   const prev = slides[idx];
   const next = slides[target];
 
+  if (prefersReduced) {
+    idx = target;
+    animating = false;
+    setActiveDot(target);
+    yearL.textContent = String(next.start);
+    yearR.textContent = String(next.end);
+    badgeNum.textContent = String(next.badge);
+    label.textContent = next.title;
+    pager.textContent = `${String(target+1).padStart(2,"0")}/${String(slides.length).padStart(2,"0")}`;
+    renderCards(next);
+    return;
+  }
+
   rotateToStep(idx, target);
   setActiveDot(target);
 
@@ -203,7 +216,10 @@ function init(){
 
   let wheelLock = false;
   document.addEventListener("wheel", e=>{
-    if (wheelLock || document.documentElement.scrollHeight > innerHeight || e.deltaY === 0) return;
+    const target = e.target;
+    if (!(target instanceof Element) || !target.closest(".stage")) return;
+    if (e.ctrlKey || e.deltaY === 0 || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    if (wheelLock || document.documentElement.scrollHeight > innerHeight) return;
     wheelLock = true;
     if (e.deltaY > 0) next(); else prev();
     setTimeout(()=> wheelLock = false, 500);
