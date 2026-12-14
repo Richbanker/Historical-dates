@@ -1,8 +1,6 @@
 import "./styles/main.scss";
-import "swiper/css";
-import Swiper from "swiper";
 
-type Item = { y: string; t: string; empty?: boolean };
+type Item = { y: string; t: string };
 type Slide = { title: string; start: number; end: number; badge: number; items: Item[] };
 
 const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -13,9 +11,6 @@ const label = document.getElementById("label") as HTMLElement;
 const badgeNum = document.getElementById("badgeNum") as HTMLElement;
 const pager = document.getElementById("pager") as HTMLElement;
 const cards = document.getElementById("cards") as HTMLElement;
-const btnPrev = document.getElementById("prev") as HTMLButtonElement;
-const btnNext = document.getElementById("next") as HTMLButtonElement;
-const btnJump = document.getElementById("jump") as HTMLButtonElement;
 const hotspots = document.getElementById("hotspots") as HTMLElement;
 
 const slides: Slide[] = [
@@ -84,10 +79,10 @@ function buildHotspots(){
   for (let i=0;i<count;i++){
     const b = document.createElement("button");
     b.className = "hotdot";
-    b.style.setProperty("--deg", (i*60)+"deg");
+    b.type = "button";
     b.dataset.step = String(i);
     const name = (slides[i] && slides[i].title) ? slides[i].title : `Шаг ${i+1}`;
-    b.setAttribute("aria-label", name);
+    b.textContent = name;
     b.addEventListener("click", ()=>goTo(i));
     hotspots.appendChild(b);
   }
@@ -100,76 +95,18 @@ function rotateToStep(currentIndex: number, targetIndex: number){
   document.documentElement.style.setProperty("--angle", ringAngle + "deg");
 }
 
-function ensureThree(items: Item[]): Item[] {
-  const base = (items || []).slice(0, 3);
-  while (base.length < 3) base.push({ y:"\u00A0", t:"", empty:true });
-  return base;
-}
-
-let swiper: Swiper | null = null;
-
-function positionCircleBetweenYears(){
-  const stage  = document.querySelector(".stage") as HTMLElement | null;
-  const yearL  = document.getElementById("yearL") as HTMLElement | null;
-  const yearR  = document.getElementById("yearR") as HTMLElement | null;
-  if (!stage || !yearL || !yearR) return;
-
-  const s = stage.getBoundingClientRect();
-  const r1 = yearL.getBoundingClientRect();
-  const r2 = yearR.getBoundingClientRect();
-
-  // Горизонтальный центр — середина зазора между годами
-  const gapMidX = (r1.right + r2.left) / 2;
-  // Вертикальный центр — середина объединённой рамки по Y
-  const y1 = Math.min(r1.top, r2.top);
-  const y2 = Math.max(r1.bottom, r2.bottom);
-  const cx = gapMidX - s.left;
-  const cy = (y1 + y2) / 2 - s.top;
-
-  const root = document.documentElement;
-  root.style.setProperty("--circle-cx", `${cx}px`);
-  root.style.setProperty("--circle-cy", `${cy}px`);
-}
-
-function positionCircleAtGapCenter(){
-  const stage = document.querySelector(".stage") as HTMLElement | null;
-  const years = document.querySelector(".years") as HTMLElement | null;
-  const yearL = document.getElementById("yearL") as HTMLElement | null;
-  const yearR = document.getElementById("yearR") as HTMLElement | null;
-  if (!stage || !years || !yearL || !yearR) return;
-
-  const s  = stage.getBoundingClientRect();
-  const rL = yearL.getBoundingClientRect();
-  const rR = yearR.getBoundingClientRect();
-  const rY = years.getBoundingClientRect();
-
-  const cx = (rL.right + rR.left) / 2 - s.left - 320; // shift left by 320px
-  const cy = (rY.top + rY.bottom) / 2 - s.top;
-
-  const root = document.documentElement;
-  root.style.setProperty("--circle-cx", `${cx}px`);
-  root.style.setProperty("--circle-cy", `${cy}px`);
-}
-
 function renderCards(data: Slide){
-  const three = ensureThree(data.items);
-  cards.innerHTML = `<div class="swiper"><div class="swiper-wrapper"></div></div>`;
-  const wrapper = cards.querySelector(".swiper-wrapper") as HTMLElement;
-  wrapper.innerHTML = three.map(it =>
-    `<div class="swiper-slide">
-       <div class="card${it.empty ? " empty" : ""}">
-         <div class="year">${it.y || "\u00A0"}</div>
-         <div class="text">${it.t || ""}</div>
-       </div>
-     </div>`
-  ).join("");
-
-  if (swiper) swiper.destroy(true, true);
-  swiper = new Swiper(cards.querySelector(".swiper") as HTMLElement, {
-    slidesPerView: 3,
-    spaceBetween: 80,
-    allowTouchMove: false
-  });
+  cards.replaceChildren(...data.items.map((item) => {
+    const card = document.createElement("li");
+    card.className = "card";
+    const year = document.createElement("span");
+    year.className = "year";
+    year.textContent = item.y;
+    const description = document.createElement("p");
+    description.textContent = item.t;
+    card.append(year, description);
+    return card;
+  }));
 }
 
 function addDragNavigation(el: HTMLElement){
@@ -227,6 +164,19 @@ function goTo(newIndex: number){
   const prev = slides[idx];
   const next = slides[target];
 
+  if (prefersReduced) {
+    idx = target;
+    animating = false;
+    setActiveDot(target);
+    yearL.textContent = String(next.start);
+    yearR.textContent = String(next.end);
+    badgeNum.textContent = String(next.badge);
+    label.textContent = next.title;
+    pager.textContent = `${String(target+1).padStart(2,"0")}/${String(slides.length).padStart(2,"0")}`;
+    renderCards(next);
+    return;
+  }
+
   rotateToStep(idx, target);
   setActiveDot(target);
 
@@ -248,7 +198,6 @@ function goTo(newIndex: number){
     cancelYears();
     idx = target;
     animating = false;
-    positionCircleAtGapCenter();
   }, 700);
 }
 
@@ -267,15 +216,14 @@ function init(){
 
   let wheelLock = false;
   document.addEventListener("wheel", e=>{
-    if (wheelLock) return;
+    const target = e.target;
+    if (!(target instanceof Element) || !target.closest(".stage")) return;
+    if (e.ctrlKey || e.deltaY === 0 || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    if (wheelLock || document.documentElement.scrollHeight > innerHeight) return;
     wheelLock = true;
     if (e.deltaY > 0) next(); else prev();
     setTimeout(()=> wheelLock = false, 500);
   }, { passive:true });
-
-  positionCircleAtGapCenter();
-  window.addEventListener("resize", positionCircleAtGapCenter);
-  if ((document as any).fonts?.ready) (document as any).fonts.ready.then(positionCircleAtGapCenter);
 
   renderCards(slides[0]);
   addDragNavigation(cards);
