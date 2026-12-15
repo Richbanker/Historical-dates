@@ -111,33 +111,31 @@ function renderCards(data: Slide){
 
 function addDragNavigation(el: HTMLElement){
   let startX = 0;
-  let dragging = false;
+  let activePointer: number | null = null;
   let fired = false;
   const THRESHOLD = 60;
-  const LOCK_MS = 500;
 
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary || activePointer !== null) return;
     startX = e.clientX;
-    dragging = true;
+    activePointer = e.pointerId;
     fired = false;
     el.classList.add("dragging");
     el.setPointerCapture(e.pointerId);
   };
 
   const onMove = (e: PointerEvent) => {
-    if (!dragging || fired) return;
+    if (e.pointerId !== activePointer || fired) return;
     const dx = e.clientX - startX;
     if (Math.abs(dx) >= THRESHOLD){
       fired = true;
       if (dx < 0) next(); else prev();
-      setTimeout(()=>{ fired = false; }, LOCK_MS);
     }
   };
 
   const onUp = (e: PointerEvent) => {
-    if (!dragging) return;
-    dragging = false;
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
     el.classList.remove("dragging");
     try{ el.releasePointerCapture(e.pointerId); }catch{}
   };
@@ -146,6 +144,7 @@ function addDragNavigation(el: HTMLElement){
   el.addEventListener("pointermove", onMove);
   el.addEventListener("pointerup", onUp);
   el.addEventListener("pointercancel", onUp);
+  el.addEventListener("lostpointercapture", onUp);
 }
 
 function animateYears(prev: Slide, next: Slide){
