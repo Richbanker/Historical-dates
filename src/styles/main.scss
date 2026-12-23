@@ -79,3 +79,7 @@ button:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .orbit, .cards { transition: none; }
 }
+
+@media (forced-colors: active) {
+  .hotdot.is-active { text-decoration: underline; text-underline-offset: .2em; font-weight: 700; }
+}
